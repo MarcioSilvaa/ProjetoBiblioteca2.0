@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioTech - Gestão de Acervo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Cabeçalho Principal com Ícones de Livraria -->
+  <header class="main-header">
+    <div class="header-container">
+      <h1>📚 BiblioTech 📖</h1>
+      <p class="subtitle">🏛️ Sistema Integrado de Gestão de Biblioteca & Acervo Escolar</p>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Indicadores -->
+    <section class="dashboard-grid" aria-label="Indicadores do acervo">
+      <div class="card stat-card">
+        <span class="stat-icon" aria-hidden="true">📖</span>
+        <div class="stat-info">
+          <h3>Total no Acervo</h3>
+          <p id="total-books" class="stat-value">0</p>
+        </div>
+      </div>
+      <div class="card stat-card border-success">
+        <span class="stat-icon" aria-hidden="true">✅</span>
+        <div class="stat-info">
+          <h3>Disponíveis</h3>
+          <p id="available-books" class="stat-value text-success">0</p>
+        </div>
+      </div>
+      <div class="card stat-card border-warning">
+        <span class="stat-icon" aria-hidden="true">📌</span>
+        <div class="stat-info">
+          <h3>Emprestados</h3>
+          <p id="borrowed-books" class="stat-value text-warning">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid de Conteúdo -->
+    <div class="content-grid">
+
+      <!-- Formulário de Cadastro / Empréstimo -->
+      <section class="card form-section">
+        <h2 id="form-title">📝 Cadastrar Novo Livro</h2>
+        <form id="book-form" autocomplete="off" novalidate>
+          <input type="hidden" id="book-id">
+
+          <div class="form-group autocomplete-container">
+            <label for="title">📖 Título do Livro * (Busca Google)</label>
+            <input type="text" id="title" name="title" required placeholder="Digite o título (ex: Dom Quixote)">
+            <ul id="title-suggestions" class="suggestions-list" hidden></ul>
+          </div>
+
+          <div class="form-group">
+            <label for="author">✍️ Autor(a) *</label>
+            <input type="text" id="author" name="author" required placeholder="Ex: Miguel de Cervantes">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="year">📅 Ano de Publicação *</label>
+              <input type="number" id="year" name="year" required min="1000" max="2099" placeholder="Ex: 1605">
+            </div>
+
+            <div class="form-group">
+              <label for="status">🔖 Status *</label>
+              <select id="status" name="status" required>
+                <option value="Disponível">Disponível</option>
+                <option value="Emprestado">Emprestado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ficha do Leitor -->
+          <fieldset id="borrower-section" class="borrower-section" hidden>
+            <legend>📋 Ficha do Tomador do Empréstimo</legend>
+            
+            <div class="form-group">
+              <label for="borrower-name">👤 Nome do Leitor *</label>
+              <input type="text" id="borrower-name" placeholder="Ex: João Silva">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="borrower-phone">📞 Telefone / WhatsApp *</label>
+                <input type="tel" id="borrower-phone" placeholder="Ex: (11) 98765-4321">
+              </div>
+
+              <div class="form-group">
+                <label for="borrower-email">✉️ E-mail *</label>
+                <input type="email" id="borrower-email" placeholder="Ex: joao@email.com">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="borrower-address">📍 Endereço *</label>
+                <input type="text" id="borrower-address" placeholder="Ex: Rua das Flores, 123">
+              </div>
+
+              <div class="form-group">
+                <label for="borrower-neighborhood">🏙️ Bairro *</label>
+                <input type="text" id="borrower-neighborhood" placeholder="Ex: Centro">
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-submit" class="btn btn-primary">💾 Salvar Livro</button>
+            <button type="button" id="btn-cancel" class="btn btn-secondary" hidden>✖ Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabela do Acervo -->
+      <section class="card table-section">
+        <div class="table-header">
+          <h2>📚 Acervo do Sistema</h2>
+          <div class="search-box">
+            <input type="text" id="search-input" placeholder="🔍 Buscar por título, autor ou leitor...">
+          </div>
+        </div>
+
+        <div class="sort-toolbar">
+          <span class="sort-label">Ordenar por:</span>
+          <button type="button" class="btn-sort active" data-sort="title">🔤 Título (A-Z)</button>
+          <button type="button" class="btn-sort" data-sort="year">📅 Ano (Mais Recente)</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="books-table">
+            <thead>
+              <tr>
+                <th>📖 Título</th>
+                <th>✍️ Autor / Ano</th>
+                <th>🔖 Status</th>
+                <th>📋 Ficha de Empréstimo</th>
+                <th class="text-right">⚡ Ações</th>
+              </tr>
+            </thead>
+            <tbody id="books-tbody">
+              <tr>
+                <td colspan="5" class="loading-state">⏳ Carregando acervo em tempo real...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
